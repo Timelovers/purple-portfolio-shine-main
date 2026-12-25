@@ -48,6 +48,22 @@ npm run build
 npm run preview   # optional local preview of dist/
 ```
 
+## Resume download lock
+
+The public site never ships a plaintext resume PDF. Visitors open a verification-code modal, and the browser decrypts `public/resume.enc` with AES-256-GCM after PBKDF2-SHA256 key derivation. The default verification code is `202688`.
+
+Keep the source PDF at `private/resume.pdf` (gitignored, never copy it into `public/`). After updating the PDF or changing the code:
+
+```bash
+# replace private/resume.pdf, then:
+npm run encrypt-resume -- --passcode 202688
+
+# or change the verification code:
+npm run encrypt-resume -- --passcode YOUR_NEW_CODE
+```
+
+You can also set `RESUME_PASSCODE` instead of passing `--passcode`. Then rebuild and deploy `dist/` as usual.
+
 ## Contact & links
 
 | | |
@@ -104,6 +120,22 @@ npm run dev
 npm run build
 npm run preview   # 可选：本地预览 dist
 ```
+
+## 简历下载保护
+
+站点不再公开明文简历 PDF。访客需在验证码弹窗中输入验证码，浏览器再用 PBKDF2-SHA256 派生密钥，并以 AES-256-GCM 解密 `public/resume.enc`。默认验证码为 `202688`。
+
+请将源 PDF 放在 `private/resume.pdf`（已加入 gitignore，不要复制到 `public/`）。更新简历或更换验证码后执行：
+
+```bash
+# 替换 private/resume.pdf 后重新加密：
+npm run encrypt-resume -- --passcode 202688
+
+# 或更换验证码：
+npm run encrypt-resume -- --passcode 新的验证码
+```
+
+也可以用环境变量 `RESUME_PASSCODE` 代替 `--passcode`。完成后照常构建并部署 `dist/`。
 
 ## 联系方式与仓库
 

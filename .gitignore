@@ -20,6 +20,11 @@ public/media/punch-beat.mp4
 .env.*
 !.env.example
 
+# Plaintext resume must never be published
+public/resume.pdf
+dist/resume.pdf
+private/*.pdf
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

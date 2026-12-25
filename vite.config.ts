@@ -18,6 +18,27 @@ function copyCyberpunkBookmarksPlugin(): Plugin {
   };
 }
 
+/** Fail the build if a plaintext resume PDF would be published. */
+function forbidPlaintextResumePlugin(): Plugin {
+  const blocked = ["public/resume.pdf", "dist/resume.pdf"];
+  const assertNoPlaintextResume = () => {
+    for (const relative of blocked) {
+      const target = path.resolve(__dirname, relative);
+      if (fs.existsSync(target)) {
+        throw new Error(
+          `Plaintext resume must not be published: ${relative}. Encrypt it with npm run encrypt-resume.`,
+        );
+      }
+    }
+  };
+
+  return {
+    name: "forbid-plaintext-resume",
+    buildStart: assertNoPlaintextResume,
+    closeBundle: assertNoPlaintextResume,
+  };
+}
+
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
   server: {
@@ -27,6 +48,7 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     copyCyberpunkBookmarksPlugin(),
+    forbidPlaintextResumePlugin(),
     mode === "development" && componentTagger(),
   ].filter(Boolean),
   resolve: {
