@@ -18,6 +18,20 @@ const translations = {
     'nav.skills': 'Skills',
     'nav.contact': 'Contact',
     'nav.resume': 'Resume',
+
+    // Resume download
+    'resume.modal.title': 'Download resume',
+    'resume.modal.prompt': 'Enter the resume verification code to download the PDF.',
+    'resume.modal.label': 'Verification code',
+    'resume.modal.placeholder': 'Enter verification code',
+    'resume.modal.hint': 'If you do not have a code yet, request one by email:',
+    'resume.modal.mailSubject': 'Resume verification code request',
+    'resume.modal.cancel': 'Cancel',
+    'resume.modal.submit': 'Download',
+    'resume.modal.loading': 'Verifying…',
+    'resume.error.empty': 'Please enter the verification code.',
+    'resume.error.invalid': 'Incorrect verification code. Please check and try again.',
+    'resume.error.unavailable': 'The resume file could not be loaded. Please try again later.',
     
     // Hero
     'hero.greeting': "Hello, I'm",
@@ -109,6 +123,20 @@ const translations = {
     'nav.skills': '技能',
     'nav.contact': '联系',
     'nav.resume': '简历',
+
+    // Resume download
+    'resume.modal.title': '下载简历',
+    'resume.modal.prompt': '请输入简历下载验证码',
+    'resume.modal.label': '验证码',
+    'resume.modal.placeholder': '请输入验证码',
+    'resume.modal.hint': '如果还没有验证码，可以通过邮件向我索取：',
+    'resume.modal.mailSubject': '申请简历下载验证码',
+    'resume.modal.cancel': '取消',
+    'resume.modal.submit': '下载简历',
+    'resume.modal.loading': '正在验证…',
+    'resume.error.empty': '请输入简历下载验证码',
+    'resume.error.invalid': '验证码不正确，请检查后重试',
+    'resume.error.unavailable': '简历文件暂时无法加载，请稍后重试',
     
     // Hero
     'hero.greeting': '你好，我是',

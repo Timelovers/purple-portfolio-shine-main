@@ -2,11 +2,13 @@ import { motion } from 'framer-motion';
 import { Download } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import LanguageToggle from './LanguageToggle';
+import ResumePasscodeModal from './ResumePasscodeModal';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 const Navbar = () => {
   const { t } = useLanguage();
   const [themeVariant, setThemeVariant] = useState<'default' | 'ocean'>('default');
+  const [resumeModalOpen, setResumeModalOpen] = useState(false);
 
   useEffect(() => {
     const saved = window.localStorage.getItem('themeVariant') as 'default' | 'ocean' | null;
@@ -85,19 +87,21 @@ const Navbar = () => {
               {themeVariant === 'default' ? '切换配色' : '恢复紫色'}
             </motion.button>
             <LanguageToggle />
-            <motion.a
-              href="/resume.pdf"
-              download="Sara_Alice_Resume.pdf"
+            <motion.button
+              type="button"
+              onClick={() => setResumeModalOpen(true)}
               className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border hover:border-primary hover:text-primary transition-all"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
+              aria-haspopup="dialog"
             >
               <Download size={16} />
               <span className="hidden sm:inline">{t('nav.resume')}</span>
-            </motion.a>
+            </motion.button>
           </div>
         </div>
       </div>
+      <ResumePasscodeModal open={resumeModalOpen} onOpenChange={setResumeModalOpen} />
     </motion.nav>
   );
 };
