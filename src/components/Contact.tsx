@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import { Mail, Github, AtSign, Briefcase, Users, GraduationCap } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 
@@ -110,6 +111,11 @@ const Contact = () => {
         >
           <p className="text-muted-foreground">
             {t('contact.footer')}
+          </p>
+          <p className="mt-3">
+            <Link to="/play" className="text-xs text-muted-foreground/70 hover:text-primary transition-colors">
+              {t('contact.play')}
+            </Link>
           </p>
         </motion.div>
       </div>
