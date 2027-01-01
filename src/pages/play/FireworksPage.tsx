@@ -9,9 +9,23 @@ function clearSky(ctx: CanvasRenderingContext2D, w: number, h: number) {
   ctx.clearRect(0, 0, w, h);
 }
 
-type Spark = { x: number; y: number; vx: number; vy: number; life: number; max: number; color: string; size: number; tx?: number; ty?: number; hold?: boolean };
+type Spark = {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  max: number;
+  color: string;
+  size: number;
+  tx?: number;
+  ty?: number;
+  hold?: boolean;
+  willow?: boolean;
+  rocket?: boolean;
+};
 
-function burstAt(list: Spark[], cx: number, cy: number, count: number, colors: string[], speed: number) {
+function burstAt(list: Spark[], cx: number, cy: number, count: number, colors: string[], speed: number, willow = false) {
   for (let i = 0; i < count; i += 1) {
     const a = (i / count) * Math.PI * 2 + (i % 3) * 0.08;
     const sp = speed * (0.35 + (i % 7) * 0.08);
@@ -19,16 +33,44 @@ function burstAt(list: Spark[], cx: number, cy: number, count: number, colors: s
       x: cx,
       y: cy,
       vx: Math.cos(a) * sp,
-      vy: Math.sin(a) * sp,
-      life: 120 + (i % 5) * 10,
-      max: 120 + (i % 5) * 10,
+      vy: Math.sin(a) * sp * (willow ? 0.55 : 1),
+      life: (willow ? 160 : 120) + (i % 5) * 10,
+      max: (willow ? 160 : 120) + (i % 5) * 10,
       color: colors[i % colors.length],
-      size: 2.8 + (i % 4) * 0.8,
+      size: 2.4 + (i % 4) * 0.7,
+      willow,
+    });
+  }
+  for (let i = 0; i < 18; i += 1) {
+    list.push({
+      x: cx,
+      y: cy,
+      vx: (Math.random() - 0.5) * 1.4,
+      vy: (Math.random() - 0.5) * 1.4,
+      life: 40 + (i % 5) * 8,
+      max: 70,
+      color: "#fff6d8",
+      size: 1.4,
     });
   }
 }
 
-function paintSparks(ctx: CanvasRenderingContext2D, sparks: Spark[], reflectY: number) {
+function launchRocket(list: Spark[], x: number, targetY: number) {
+  list.push({
+    x,
+    y: targetY + 220,
+    vx: (Math.random() - 0.5) * 0.4,
+    vy: -4.6,
+    life: 70,
+    max: 70,
+    color: "#ffe1a3",
+    size: 2.2,
+    rocket: true,
+    ty: targetY,
+  });
+}
+
+function paintSparks(ctx: CanvasRenderingContext2D, sparks: Spark[], reflectY: number, time: number) {
   sparks.forEach((p) => {
     if (p.hold && p.tx !== undefined && p.ty !== undefined && p.life < p.max - 32) {
       p.x = p.tx;
@@ -38,29 +80,40 @@ function paintSparks(ctx: CanvasRenderingContext2D, sparks: Spark[], reflectY: n
     } else {
       p.x += p.vx;
       p.y += p.vy;
-      p.vy += 0.012;
-      p.vx *= 0.985;
-      p.vy *= 0.985;
+      p.vy += p.rocket ? 0.02 : p.willow ? 0.028 : 0.016;
+      p.vx *= 0.986;
+      p.vy *= p.rocket ? 1 : 0.986;
     }
-    p.life -= 1;
-    const alpha = Math.max(0, p.life / p.max);
+    if (!(p.hold && p.life < p.max - 32)) p.life -= 1;
+    const alpha = p.hold && p.life < p.max - 32 ? 0.92 : Math.max(0, p.life / p.max);
+    const trail = p.rocket ? 14 : p.willow ? 10 : 7;
     ctx.globalAlpha = alpha;
     ctx.strokeStyle = p.color;
     ctx.lineWidth = p.size;
     ctx.shadowColor = p.color;
-    ctx.shadowBlur = 12;
+    ctx.shadowBlur = p.rocket ? 16 : 12;
     ctx.beginPath();
     ctx.moveTo(p.x, p.y);
-    ctx.lineTo(p.x - p.vx * 6, p.y - p.vy * 6);
+    ctx.lineTo(p.x - p.vx * trail, p.y - p.vy * trail);
     ctx.stroke();
     ctx.fillStyle = "#fff8e8";
     ctx.beginPath();
-    ctx.arc(p.x, p.y, p.size * 0.55, 0, Math.PI * 2);
+    ctx.arc(p.x, p.y, p.size * 0.5, 0, Math.PI * 2);
     ctx.fill();
-    ctx.globalAlpha = alpha * 0.28;
-    ctx.beginPath();
-    ctx.arc(p.x, reflectY + (reflectY - p.y) * 0.12, p.size * 0.45, 0, Math.PI * 2);
-    ctx.fill();
+    if (p.y < reflectY) {
+      const wave = Math.sin(time / 160 + p.x / 22) * 8;
+      const ry = reflectY + (reflectY - p.y) * 0.22;
+      ctx.globalAlpha = alpha * 0.42;
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      ctx.moveTo(p.x + wave, ry);
+      ctx.lineTo(p.x + wave - p.vx * 6, ry + 5);
+      ctx.stroke();
+      ctx.globalAlpha = alpha * 0.16;
+      ctx.beginPath();
+      ctx.ellipse(p.x + wave, ry + 2, 10 + p.size, 2.2, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
   });
   ctx.shadowBlur = 0;
   ctx.globalAlpha = 1;
@@ -90,16 +143,26 @@ const FireworksPage = () => {
     const sparks: Spark[] = [];
     const colors = ["#ffe1a3", "#f0b4c8", "#fff6d8", "#8ecae6", "#f28b82"];
     const burst = () => {
+      launchRocket(sparks, canvas.width * 0.28, canvas.height * 0.22);
+      launchRocket(sparks, canvas.width * 0.72, canvas.height * 0.18);
       burstAt(sparks, canvas.width * 0.28, canvas.height * 0.22, 96, colors, 3.2);
-      burstAt(sparks, canvas.width * 0.72, canvas.height * 0.18, 88, colors, 3);
+      burstAt(sparks, canvas.width * 0.72, canvas.height * 0.18, 88, colors, 3, true);
       burstAt(sparks, canvas.width * 0.5, canvas.height * 0.28, 64, colors, 2.4);
     };
     burst();
+    let t = 0;
     const tick = () => {
+      t += 16;
       clearSky(ctx, canvas.width, canvas.height);
-      paintSparks(ctx, sparks, canvas.height * 0.78);
-      for (let i = sparks.length - 1; i >= 0; i -= 1) if (sparks[i].life <= 0) sparks.splice(i, 1);
-      if (sparks.length < 12) burst();
+      paintSparks(ctx, sparks, canvas.height * 0.74, t);
+      for (let i = sparks.length - 1; i >= 0; i -= 1) {
+        const spark = sparks[i];
+        if (spark.rocket && spark.ty !== undefined && spark.y <= spark.ty) {
+          burstAt(sparks, spark.x, spark.y, 70, colors, 2.6, i % 2 === 0);
+          sparks.splice(i, 1);
+        } else if (spark.life <= 0) sparks.splice(i, 1);
+      }
+      if (sparks.length < 18) burst();
       raf = requestAnimationFrame(tick);
     };
     tick();
@@ -152,8 +215,10 @@ const FireworksPage = () => {
           }
         }
       }
+      launchRocket(particles, sky.width * 0.22, sky.height * 0.22);
+      launchRocket(particles, sky.width * 0.78, sky.height * 0.18);
       burstAt(particles, sky.width * 0.22, sky.height * 0.22, 100, colors, 2.8);
-      burstAt(particles, sky.width * 0.78, sky.height * 0.18, 92, colors, 2.6);
+      burstAt(particles, sky.width * 0.78, sky.height * 0.18, 92, colors, 2.6, true);
       playTone(160, 0.35, "sawtooth", 0.04);
       tick();
     };
@@ -167,18 +232,27 @@ const FireworksPage = () => {
     } else {
       startShow();
     }
+    let t = 0;
     const tick = () => {
+      t += 16;
       clearSky(ctx, sky.width, sky.height);
-      paintSparks(ctx, particles, sky.height * 0.78);
+      paintSparks(ctx, particles, sky.height * 0.74, t);
+      for (let i = particles.length - 1; i >= 0; i -= 1) {
+        const spark = particles[i];
+        if (spark.rocket && spark.ty !== undefined && spark.y <= spark.ty) {
+          burstAt(particles, spark.x, spark.y, 64, colors, 2.5, true);
+          particles.splice(i, 1);
+        } else if (spark.life <= 0 && !spark.hold) particles.splice(i, 1);
+      }
       ctx.fillStyle = "#FFF5DF";
-      ctx.font = "italic 46px Georgia, 'Songti SC', serif";
+      ctx.font = '42px "Ma Shan Zheng", "Noto Serif SC", serif';
       ctx.textAlign = "center";
       ctx.shadowColor = "rgba(255,236,190,.55)";
       ctx.shadowBlur = 16;
       ctx.fillText(wish, sky.width / 2, sky.height * 0.52);
-      if (particles.length < 40) {
-        burstAt(particles, sky.width * 0.2, sky.height * 0.2, 70, colors, 2.4);
-        burstAt(particles, sky.width * 0.8, sky.height * 0.18, 64, colors, 2.2);
+      if (particles.filter((p) => !p.hold).length < 36) {
+        launchRocket(particles, sky.width * 0.2, sky.height * 0.2);
+        burstAt(particles, sky.width * 0.8, sky.height * 0.18, 64, colors, 2.2, true);
       }
       ctx.shadowBlur = 0;
       raf = requestAnimationFrame(tick);
@@ -224,8 +298,9 @@ const FireworksPage = () => {
   return (
     <div className="play-page fireworks">
       <img className="fireworks-bg" src="/play-assets/fireworks-skyline.jpg" alt="" />
+      <div className="film-grain" aria-hidden="true" />
       <div className="play-top">
-        <PlayBack light />
+        <PlayBack tone="film" />
       </div>
       <nav>
         {(["open", "draw", "wish", "show"] as Stage[]).map((s, i) => (
@@ -312,25 +387,26 @@ const FireworksPage = () => {
         </section>
       )}
       <style>{`
-        .fireworks{min-height:100vh;background:#080D1C;color:#FFF5DF;font-family:Georgia,"Songti SC",serif;position:relative}
+        .fireworks{min-height:100vh;background:#080D1C;color:#FFF5DF;font-family:"Noto Serif SC","Songti SC",serif;position:relative}
         .fireworks-bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
         .fireworks nav{display:flex;justify-content:center;gap:18px;padding:58px 16px 0;position:relative;z-index:4}
-        .fireworks nav button{background:none;border:0;color:#e7e2d4}
-        .fireworks nav button[aria-current]{color:#FFF5DF}
+        .fireworks nav button{background:none;border:0;color:#e7e2d4;font-family:inherit;letter-spacing:.16em}
+        .fireworks nav button[aria-current]{color:#FFF5DF;box-shadow:0 1px 0 #FFE1A3}
         .open{min-height:calc(100vh - 90px);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;padding:24px;overflow:hidden;z-index:2}
         .open canvas{position:absolute;inset:0;width:100%;height:100%}
         .open .copy,.open.wish h1,.open.wish input,.open.wish button{position:relative;z-index:2}
-        .open h1{font:400 clamp(42px,7vw,82px)/0.98 Georgia,"Songti SC",serif;margin:0;text-shadow:0 8px 24px rgba(0,0,0,.55)}
-        .open em{font-style:italic;font-weight:400;color:#FFE1A3;font-size:1.15em}
-        .open button,.studio button,.show button{border:0;border-radius:999px;padding:12px 22px;background:#FFF5DF;color:#15193a}
-        .open input{padding:12px;border-radius:10px;border:0;min-width:240px}
+        .open h1{font:400 clamp(40px,6.4vw,76px)/1.05 "Noto Serif SC",serif;margin:0;letter-spacing:.28em;text-shadow:0 8px 24px rgba(0,0,0,.55)}
+        .open em{font-family:"Ma Shan Zheng",cursive;font-style:normal;font-weight:400;color:#FFE1A3;font-size:1.45em;letter-spacing:.08em;text-shadow:0 0 22px rgba(255,214,140,.75)}
+        .open button,.show button{border:0;border-bottom:1px solid #FFE1A3;border-radius:0;padding:6px 2px;background:transparent;color:#FFE1A3;font-family:"Noto Serif SC",serif;letter-spacing:.22em;text-shadow:0 0 14px rgba(255,214,140,.45)}
+        .studio button{border:1px solid rgba(255,225,163,.55);border-radius:0;padding:10px 18px;background:transparent;color:#FFE1A3;font-family:"Noto Serif SC",serif;letter-spacing:.16em}
+        .open input{padding:12px;border:0;border-bottom:1px solid #FFE1A3;background:transparent;color:#FFF5DF;min-width:240px;font-family:"Ma Shan Zheng",cursive;font-size:28px;text-align:center}
         .studio{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:20px;max-width:900px;margin:24px auto;padding:0 16px}
-        .studio canvas{width:min(100%,420px);aspect-ratio:1;background:rgba(8,13,28,.55);border-radius:12px;touch-action:none}
+        .studio canvas{width:min(100%,420px);aspect-ratio:1;background:rgba(8,13,28,.55);border:1px solid rgba(255,245,223,.28);touch-action:none}
         .colors{display:flex;gap:8px;margin:12px 0}
         .colors button{width:28px;height:28px;padding:0;background:transparent}
         .colors i{display:block;width:20px;height:20px;border-radius:50%}
         .studio label{display:block;margin:12px 0}
-        .studio .file{position:relative;overflow:hidden;display:inline-block;border-radius:999px;padding:10px 16px;background:#FFF5DF;color:#15193a}
+        .studio .file{position:relative;overflow:hidden;display:inline-block;border:0;border-bottom:1px solid #FFE1A3;padding:8px 2px;background:transparent;color:#FFE1A3}
         .studio .file input{position:absolute;inset:0;opacity:0}
         .show{position:relative;z-index:2;min-height:calc(100vh - 90px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:12px;padding:16px 16px 28px}
         .show canvas{position:fixed;inset:0;width:100%;height:100%;background:transparent;pointer-events:none}

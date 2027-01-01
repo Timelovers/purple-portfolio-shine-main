@@ -20,8 +20,9 @@ const PlayHubPage = () => {
 
   return (
     <div className="play-hub">
+      <div className="paper-grain" aria-hidden="true" />
       <div className="play-hub-inner">
-        <Link to="/" className="play-back">← 回到首页</Link>
+        <Link to="/" className="play-back play-back-paper">← 回到首页</Link>
         <h1>新年小站</h1>
         <p className="play-hub-lead">八个小站，封面就是各自的画面。点进去就能玩，内容只留在这台设备上。</p>
         <div className="play-grid">

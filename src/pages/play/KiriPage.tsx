@@ -8,75 +8,25 @@ type Mode = "photo" | "polaroid" | "pixel";
 
 const SAMPLES = [
   { id: "alps", name: "阿尔卑斯", code: "CH", region: "精选" },
-  { id: "konark", name: "科纳克", code: "OD", region: "精选" },
-  { id: "agra", name: "阿格拉", code: "UP", region: "精选" },
-  { id: "kashmir", name: "克什米尔", code: "JK", region: "北部" },
-  { id: "mumbai", name: "孟买", code: "MH", region: "南部" },
-  { id: "kerala", name: "喀拉拉", code: "KL", region: "南部" },
-  { id: "jaipur", name: "斋浦尔", code: "RJ", region: "南部" },
-  { id: "fuji", name: "富士山", code: "JP", region: "世界" },
+  { id: "fuji", name: "富士山", code: "JP", region: "精选" },
+  { id: "kyoto", name: "京都红叶", code: "JP", region: "精选" },
+  { id: "paris", name: "巴黎夜塔", code: "FR", region: "世界" },
+  { id: "hokkaido", name: "北海道", code: "JP", region: "北部" },
+  { id: "santorini", name: "圣托里尼", code: "GR", region: "南部" },
+  { id: "venice", name: "威尼斯", code: "IT", region: "南部" },
+  { id: "reykjavik", name: "雷克雅未克", code: "IS", region: "世界" },
 ];
 
 function sampleCanvas(id: string) {
+  const thumb = document.createElement("canvas");
+  paintPixelThumb(thumb, id);
   const big = document.createElement("canvas");
   big.width = 640;
-  big.height = 480;
+  big.height = 440;
   const ctx = big.getContext("2d");
-  if (!ctx) return big;
-  const sky = ctx.createLinearGradient(0, 0, 0, 480);
-  sky.addColorStop(0, "#f7d7c4");
-  sky.addColorStop(0.55, "#f3e2c8");
-  sky.addColorStop(1, "#d7e6f2");
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, 640, 480);
-  ctx.fillStyle = "#f4efe8";
-  ctx.beginPath();
-  ctx.moveTo(0, 300);
-  ctx.lineTo(140, 168);
-  ctx.lineTo(250, 250);
-  ctx.lineTo(390, 140);
-  ctx.lineTo(520, 230);
-  ctx.lineTo(640, 170);
-  ctx.lineTo(640, 480);
-  ctx.lineTo(0, 480);
-  ctx.fill();
-  ctx.fillStyle = "#c9d7ea";
-  ctx.beginPath();
-  ctx.moveTo(0, 340);
-  ctx.lineTo(180, 230);
-  ctx.lineTo(320, 310);
-  ctx.lineTo(470, 210);
-  ctx.lineTo(640, 290);
-  ctx.lineTo(640, 480);
-  ctx.lineTo(0, 480);
-  ctx.fill();
-  ctx.fillStyle = "#eef4fb";
-  ctx.fillRect(0, 390, 640, 90);
-  if (id === "konark" || id === "agra" || id === "jaipur") {
-    ctx.fillStyle = id === "agra" ? "#f7f1e6" : "#d4893a";
-    ctx.fillRect(230, 250, 180, 140);
-    ctx.beginPath();
-    ctx.moveTo(230, 250);
-    ctx.lineTo(320, 180);
-    ctx.lineTo(410, 250);
-    ctx.fill();
-  } else if (id === "mumbai") {
-    ctx.fillStyle = "#3d6d8a";
-    ctx.fillRect(0, 340, 640, 140);
-    for (let i = 0; i < 9; i += 1) {
-      ctx.fillStyle = "#f2b36d";
-      ctx.fillRect(40 + i * 64, 220 + (i % 3) * 18, 42, 140);
-    }
-  } else {
-    ctx.fillStyle = "#2f5d45";
-    for (let i = 0; i < 8; i += 1) {
-      const x = 40 + i * 74;
-      ctx.beginPath();
-      ctx.moveTo(x, 400);
-      ctx.lineTo(x + 28, 300);
-      ctx.lineTo(x + 56, 400);
-      ctx.fill();
-    }
+  if (ctx) {
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(thumb, 0, 0, 640, 440);
   }
   return big;
 }
@@ -104,30 +54,75 @@ const KiriPage = () => {
     ctx.fillStyle = "#fff";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     if (!open) {
-      ctx.fillStyle = "#2f5d45";
-      ctx.fillRect(70, 40, 280, 220);
-      ctx.strokeStyle = "#f4efe4";
-      ctx.lineWidth = 3;
+      ctx.fillStyle = "#f4ecdc";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "rgba(60,40,24,.12)";
+      ctx.fillRect(62, 48, 308, 236);
+      const body = ctx.createLinearGradient(54, 36, 366, 272);
+      body.addColorStop(0, "#2f6a4c");
+      body.addColorStop(0.55, "#24543c");
+      body.addColorStop(1, "#1b3f2e");
+      ctx.fillStyle = body;
+      ctx.fillRect(54, 36, 312, 236);
+      ctx.fillStyle = "#1e4634";
       ctx.beginPath();
-      ctx.moveTo(70, 40);
-      ctx.lineTo(210, 150);
-      ctx.lineTo(350, 40);
-      ctx.moveTo(70, 260);
-      ctx.lineTo(210, 150);
-      ctx.lineTo(350, 260);
-      ctx.stroke();
-      ctx.fillStyle = "#fff8ee";
-      ctx.beginPath();
-      ctx.arc(210, 150, 28, 0, Math.PI * 2);
+      ctx.moveTo(54, 36);
+      ctx.lineTo(210, 156);
+      ctx.lineTo(366, 36);
+      ctx.closePath();
       ctx.fill();
-      ctx.fillStyle = "#87372f";
-      ctx.font = "16px serif";
-      ctx.textAlign = "center";
-      ctx.fillText("打开", 210, 156);
+      ctx.fillStyle = "rgba(255,248,230,.08)";
+      ctx.beginPath();
+      ctx.moveTo(54, 272);
+      ctx.lineTo(210, 156);
+      ctx.lineTo(366, 272);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "rgba(244,239,228,.28)";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(68, 50, 284, 208);
+      ctx.strokeStyle = "rgba(18,36,26,.35)";
+      ctx.beginPath();
+      ctx.moveTo(56, 38);
+      ctx.lineTo(210, 154);
+      ctx.lineTo(364, 38);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255,248,230,.22)";
+      ctx.beginPath();
+      ctx.moveTo(58, 270);
+      ctx.lineTo(210, 158);
+      ctx.lineTo(362, 270);
+      ctx.stroke();
+      ctx.fillStyle = "rgba(40,16,12,.28)";
+      ctx.beginPath();
+      ctx.ellipse(214, 156, 28, 24, 0, 0, Math.PI * 2);
+      ctx.fill();
+      const wax = ctx.createRadialGradient(202, 140, 4, 210, 148, 28);
+      wax.addColorStop(0, "#c45a4a");
+      wax.addColorStop(0.55, "#8d2f2a");
+      wax.addColorStop(1, "#6a221e");
+      ctx.fillStyle = wax;
+      ctx.beginPath();
+      ctx.arc(210, 148, 27, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#f6d7a2";
+      ctx.beginPath();
+      for (let i = 0; i < 5; i += 1) {
+        const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
+        const b = a + Math.PI / 5;
+        ctx.lineTo(210 + Math.cos(a) * 12, 148 + Math.sin(a) * 12);
+        ctx.lineTo(210 + Math.cos(b) * 5, 148 + Math.sin(b) * 5);
+      }
+      ctx.closePath();
+      ctx.fill();
       return;
     }
-    ctx.fillStyle = "#fff";
-    ctx.fillRect(18, 16, canvas.width - 36, canvas.height - 32);
+    ctx.fillStyle = "#f7f1e6";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#fffdf8";
+    ctx.fillRect(16, 14, canvas.width - 32, canvas.height - 28);
+    ctx.strokeStyle = "rgba(90,64,40,.18)";
+    ctx.strokeRect(16, 14, canvas.width - 32, canvas.height - 28);
     const pad = mode === "polaroid" ? 42 : 28;
     const box = { x: pad, y: pad, w: canvas.width - pad * 2, h: canvas.height - pad - (mode === "polaroid" ? 64 : 46) };
     if (photo) {
@@ -151,7 +146,7 @@ const KiriPage = () => {
       }
     }
     ctx.fillStyle = "#3b2a22";
-    ctx.font = "20px Georgia, serif";
+    ctx.font = '20px "Noto Serif SC", serif';
     ctx.textAlign = "center";
     ctx.fillText(caption, canvas.width / 2, canvas.height - 18);
   }, [photo, mode, caption, night, open]);
@@ -175,14 +170,20 @@ const KiriPage = () => {
   return (
     <div className={`play-page kiri ${night ? "night" : "day"}`}>
       <img className="kiri-world" src="/play-assets/kiri-snow-village.jpg" alt="" />
+      <div className="paper-grain" aria-hidden="true" />
       <div className="kiri-nightfall" aria-hidden="true" />
+      <div className="kiri-stars" aria-hidden="true">
+        {Array.from({ length: 22 }).map((_, i) => (
+          <b key={i} style={{ left: `${(i * 19) % 96}%`, top: `${8 + ((i * 13) % 42)}%`, animationDelay: `${(i % 7) * 0.35}s` }} />
+        ))}
+      </div>
       <div className="kiri-snow" aria-hidden="true">
-        {Array.from({ length: 28 }).map((_, i) => (
-          <i key={i} style={{ left: `${(i * 13) % 100}%`, animationDelay: `${(i % 9) * 0.4}s`, animationDuration: `${6 + (i % 5)}s` }} />
+        {Array.from({ length: 36 }).map((_, i) => (
+          <i key={i} style={{ left: `${(i * 13) % 100}%`, animationDelay: `${(i % 9) * 0.4}s`, animationDuration: `${7 + (i % 5)}s` }} />
         ))}
       </div>
       <div className="play-top">
-        <PlayBack light={night} />
+        <PlayBack tone="paper" light={night} />
       </div>
       <header>
         <b>kiri</b>
@@ -250,39 +251,38 @@ const KiriPage = () => {
         ))}
       </div>
       <style>{`
-        .kiri{min-height:100vh;color:#42251d;font-family:Georgia,"Songti SC",serif;padding:52px 16px 36px;text-align:center;position:relative}
+        .kiri{min-height:100vh;color:#42251d;font-family:"Noto Serif SC","Songti SC",serif;padding:52px 16px 36px;text-align:center;position:relative}
         .kiri.night{color:#f4efe4}
+        .kiri.night .play-back-paper{color:#f4efe4;border-bottom-color:rgba(244,239,228,.55)}
         .kiri-world{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
-        .kiri-nightfall{position:fixed;inset:0;background:
-          radial-gradient(circle at 18% 16%,rgba(255,255,255,.9) 0 1px,transparent 1.6px),
-          radial-gradient(circle at 72% 12%,rgba(255,255,255,.8) 0 1px,transparent 1.6px),
-          radial-gradient(circle at 44% 28%,rgba(255,236,180,.85) 0 1.2px,transparent 1.8px),
-          radial-gradient(circle at 86% 32%,rgba(255,255,255,.7) 0 1px,transparent 1.6px),
-          linear-gradient(rgba(6,12,40,.62),rgba(4,8,28,.86));
-          background-size:180px 140px,220px 160px,160px 120px,200px 150px,auto;
-          opacity:0;transition:opacity .5s ease;z-index:1;pointer-events:none}
+        .kiri-nightfall{position:fixed;inset:0;background:linear-gradient(rgba(8,16,42,.58),rgba(4,8,28,.82));opacity:0;transition:opacity .5s ease;z-index:1;pointer-events:none}
         .kiri.night .kiri-nightfall{opacity:1}
+        .kiri-stars{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0}
+        .kiri.night .kiri-stars{opacity:1}
+        .kiri-stars b{position:absolute;width:3px;height:3px;background:#fff8e8;box-shadow:0 0 6px #fff;animation:twinkle 2.4s ease-in-out infinite}
         .kiri-snow{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0}
         .kiri.night .kiri-snow{opacity:1}
-        .kiri-snow i{position:absolute;top:-10px;width:5px;height:5px;border-radius:50%;background:#fff;animation:snow linear infinite}
+        .kiri-snow i{position:absolute;top:-10px;width:4px;height:4px;background:#fff;animation:snow linear infinite}
         .kiri header,.kiri h1,.kiri p,.kiri .stage,.kiri .modes,.kiri .bar,.kiri .dock,.kiri .samples{position:relative;z-index:2}
         .kiri header{display:flex;justify-content:space-between;align-items:center;max-width:920px;margin:0 auto 12px}
-        .kiri header button,.modes button,.bar button,.dock button,.samples button{border:0;border-radius:999px;padding:8px 12px;background:rgba(255,248,238,.92);color:#42251d}
-        .kiri header button[aria-pressed=true],.modes button[aria-pressed=true],.dock button[aria-selected=true]{background:#42251d;color:#fff}
-        .kiri h1{font-size:clamp(28px,4.6vw,46px);margin:4px 0;font-weight:500;text-shadow:0 2px 10px rgba(255,248,238,.7)}
+        .kiri header b{letter-spacing:.18em;font-weight:400}
+        .kiri header button,.modes button,.bar button,.dock button{border:1px solid rgba(66,37,29,.35);border-radius:2px;padding:7px 12px;background:rgba(255,248,238,.9);color:#42251d;font-family:inherit}
+        .kiri header button[aria-pressed=true],.modes button[aria-pressed=true],.dock button[aria-selected=true]{background:#42251d;color:#fff8ee}
+        .kiri h1{font-size:clamp(28px,4.6vw,46px);margin:4px 0;font-weight:400;letter-spacing:.08em;text-shadow:0 2px 10px rgba(255,248,238,.7)}
         .kiri.night h1{text-shadow:0 2px 12px rgba(8,14,36,.6)}
-        .kiri em{font-style:italic;color:#a85a3a}
+        .kiri em{font-family:"Playfair Display",serif;font-style:italic;color:#a85a3a}
         .stage{border:0;background:transparent;padding:0;position:relative}
-        .stage canvas{width:min(360px,86vw);height:auto;background:#fff8ee;border-radius:18px;box-shadow:0 18px 32px rgba(40,30,20,.22);border:12px solid #fff8ee}
+        .stage canvas{width:min(380px,86vw);height:auto;background:#f7f1e6;border-radius:2px;box-shadow:0 2px 0 #efe4d2,0 18px 28px rgba(40,30,20,.24);border:10px solid #f7f1e6}
         @keyframes snow{to{transform:translateY(110vh)}}
-        .seal{position:absolute;right:18px;top:18px;background:#f4efe4;color:#87372f;border-radius:999px;padding:6px 10px;font-size:12px}
+        @keyframes twinkle{0%,100%{opacity:.25}50%{opacity:1}}
+        .seal{position:absolute;right:16px;top:16px;background:#f4efe4;color:#87372f;border:1px solid #87372f;padding:4px 8px;font-size:12px}
         .modes,.bar,.dock,.samples{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
-        .bar label{position:relative;overflow:hidden;background:#fff;color:#42251d;border-radius:999px;padding:8px 12px}
+        .bar label{position:relative;overflow:hidden;background:#fff8ee;color:#42251d;border:1px solid rgba(66,37,29,.35);padding:7px 12px}
         .bar input[type=file]{position:absolute;inset:0;opacity:0}
-        .bar input[type=text],.bar input:not([type=file]){border:1px solid #e2d3c0;border-radius:999px;padding:8px 12px}
-        .samples button{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border-radius:12px;padding:6px}
-        .samples canvas{width:72px;height:48px;border-radius:8px;display:block;image-rendering:pixelated}
-        .samples small{position:absolute;margin-top:-46px;margin-left:46px;background:#42251d;color:#fff;border-radius:4px;padding:1px 4px;font-size:10px}
+        .bar input[type=text],.bar input:not([type=file]){border:1px solid #e2d3c0;background:#fffdf8;color:#42251d;padding:7px 12px;font-family:inherit}
+        .samples button{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fffaf1;border:1px solid rgba(66,37,29,.2);border-radius:2px;padding:6px;font-family:inherit;box-shadow:0 6px 10px rgba(40,30,20,.12)}
+        .samples canvas{width:96px;height:66px;display:block;image-rendering:pixelated}
+        .samples small{position:absolute;top:-8px;right:-6px;background:#f7f1e6;color:#42251d;border:1px dashed #42251d;padding:0 4px;font:10px "JetBrains Mono",monospace}
       `}</style>
     </div>
   );
