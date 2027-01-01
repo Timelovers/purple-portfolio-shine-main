@@ -3,7 +3,7 @@ import PlayBack from "@/components/play/PlayBack";
 import { haversineKm, loadJson, saveJson } from "@/lib/playUtils";
 import "@/styles/play.css";
 
-type City = { id: string; name: string; lat: number; lng: number; x: number; y: number };
+type City = { id: string; name: string; lat: number; lng: number; x: number; y: number; side?: "left" | "right" };
 type Flight = {
   id: string;
   from: string;
@@ -14,25 +14,18 @@ type Flight = {
 };
 
 const CITIES: City[] = [
-  { id: "seattle", name: "西雅图", lat: 47.6, lng: -122.3, x: 29, y: 38 },
-  { id: "sf", name: "旧金山", lat: 37.8, lng: -122.4, x: 26, y: 46 },
-  { id: "sanjose", name: "圣何塞", lat: 37.3, lng: -121.9, x: 27, y: 48 },
-  { id: "la", name: "洛杉矶", lat: 34.1, lng: -118.2, x: 27, y: 51 },
-  { id: "sd", name: "圣迭戈", lat: 32.7, lng: -117.2, x: 28, y: 53 },
-  { id: "denver", name: "丹佛", lat: 39.7, lng: -105.0, x: 37, y: 48 },
-  { id: "dallas", name: "达拉斯", lat: 32.8, lng: -96.8, x: 41, y: 55 },
-  { id: "houston", name: "休斯顿", lat: 29.8, lng: -95.4, x: 42, y: 58 },
-  { id: "chicago", name: "芝加哥", lat: 41.9, lng: -87.6, x: 46, y: 45 },
-  { id: "detroit", name: "底特律", lat: 42.3, lng: -83.0, x: 49, y: 45 },
-  { id: "columbus", name: "哥伦布", lat: 40.0, lng: -83.0, x: 49, y: 48 },
-  { id: "atlanta", name: "亚特兰大", lat: 33.7, lng: -84.4, x: 49, y: 53 },
-  { id: "miami", name: "迈阿密", lat: 25.8, lng: -80.2, x: 52, y: 61 },
-  { id: "boston", name: "波士顿", lat: 42.4, lng: -71.1, x: 55, y: 43 },
-  { id: "ny", name: "纽约", lat: 40.7, lng: -74.0, x: 54, y: 45 },
-  { id: "philly", name: "费城", lat: 40.0, lng: -75.2, x: 53, y: 47 },
-  { id: "dc", name: "华盛顿", lat: 38.9, lng: -77.0, x: 52, y: 48 },
-  { id: "mexico", name: "墨西哥城", lat: 19.4, lng: -99.1, x: 38, y: 69 },
-  { id: "paris", name: "巴黎", lat: 48.9, lng: 2.3, x: 71, y: 52 },
+  { id: "seattle", name: "西雅图", lat: 47.6, lng: -122.3, x: 19.6, y: 29.4, side: "left" },
+  { id: "sf", name: "旧金山", lat: 37.8, lng: -122.4, x: 16.4, y: 39.6, side: "left" },
+  { id: "la", name: "洛杉矶", lat: 34.1, lng: -118.2, x: 18.2, y: 46.8, side: "left" },
+  { id: "denver", name: "丹佛", lat: 39.7, lng: -105.0, x: 26.8, y: 40.8, side: "left" },
+  { id: "chicago", name: "芝加哥", lat: 41.9, lng: -87.6, x: 31.6, y: 35.6, side: "right" },
+  { id: "dallas", name: "达拉斯", lat: 32.8, lng: -96.8, x: 29.4, y: 48.6, side: "left" },
+  { id: "boston", name: "波士顿", lat: 42.4, lng: -71.1, x: 39.8, y: 31.8, side: "right" },
+  { id: "ny", name: "纽约", lat: 40.7, lng: -74.0, x: 38.6, y: 36.4, side: "right" },
+  { id: "miami", name: "迈阿密", lat: 25.8, lng: -80.2, x: 37.4, y: 53.6, side: "right" },
+  { id: "mexico", name: "墨西哥城", lat: 19.4, lng: -99.1, x: 27.2, y: 58.4, side: "left" },
+  { id: "london", name: "伦敦", lat: 51.5, lng: -0.1, x: 61.4, y: 29.6, side: "left" },
+  { id: "paris", name: "巴黎", lat: 48.9, lng: 2.3, x: 65.8, y: 35.8, side: "right" },
 ];
 
 const STORE = "play-faraway-flights";
@@ -49,6 +42,16 @@ function remain(ms: number) {
   const s = Math.max(0, Math.ceil(ms / 1000));
   if (s < 60) return `${s} 秒`;
   return `${Math.floor(s / 60)} 分 ${s % 60} 秒`;
+}
+
+function PaperPlane() {
+  return (
+    <svg viewBox="0 0 64 36" aria-hidden="true">
+      <path d="M2 18 L60 4 L38 18 L60 32 Z" fill="#fffdf8" stroke="#6a4a32" strokeWidth="1.4" />
+      <path d="M38 18 L60 4 L46 20 Z" fill="#f3e6cf" stroke="#6a4a32" strokeWidth="1.2" />
+      <path d="M38 18 L28 30 L34 18 Z" fill="#e7d3b0" />
+    </svg>
+  );
 }
 
 const FarawayPage = () => {
@@ -102,11 +105,11 @@ const FarawayPage = () => {
       const b = cityById(flight.to);
       const t = Math.min(1, (now - flight.startedAt) / flight.durationMs);
       const mx = (a.x + b.x) / 2;
-      const my = Math.min(a.y, b.y) - 10;
+      const my = Math.min(a.y, b.y) - 12;
       const x = (1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * mx + t * t * b.x;
       const y = (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * my + t * t * b.y;
       const angle = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
-      return { ...flight, x, y, angle };
+      return { ...flight, x, y, angle, a, b };
     });
   }, [flying, now]);
 
@@ -127,44 +130,65 @@ const FarawayPage = () => {
 
       <div className="faraway-desk">
         <div className="faraway-sheet">
-          <svg viewBox="0 0 100 78" role="img" aria-label="折痕纸上的水彩地图">
-            <rect width="100" height="78" fill="#f4ead6" />
-            <path d="M0 0h48v78H0z" fill="#efe2c8" />
-            <path d="M52 0h48v78H52z" fill="#f7efe0" />
-            <path d="M48 0h4v78h-4z" fill="#e4d3b4" />
-            <path d="M8 28c8-10 18-12 26-6 5 4 4 12-2 16-7 5-8 12-4 18-8 4-16-2-20-10-3-6-4-12 0-18z" fill="#7eb7c9" opacity=".9" />
-            <path d="M18 22c10-8 22-6 28 4 4 7 1 14-6 16-8 3-10 10-6 16-8 4-18-2-22-12-3-8-2-16 6-24z" fill="#d7b56a" />
-            <path d="M22 40c8-2 14 4 14 12 0 8-8 14-16 12-6-2-8-10-4-16 2-4 4-6 6-8z" fill="#c9844a" />
-            <path d="M58 24c10-6 22-2 26 8 3 8-2 14-8 16-8 2-10 8-6 14-8 2-16-6-16-16 0-8 0-16 4-22z" fill="#8fbf78" />
-            <path d="M62 48c8 0 14 6 12 12-2 6-10 8-16 4-4-3-4-10 0-14 1-1 2-2 4-2z" fill="#d2a15a" />
-            {CITIES.map((city) => (
-              <g key={city.id}>
-                <circle cx={city.x} cy={city.y} r="0.7" fill="#fffaf0" stroke="#5a4636" strokeWidth="0.2" />
-                <text x={city.x + 1.2} y={city.y - 0.8} fontSize="1.8" fill="#3d4d78">
-                  {city.name}
-                </text>
-              </g>
-            ))}
+          <img src="/play-assets/faraway-map.jpg" alt="水彩折叠世界地图" />
+          <svg className="faraway-routes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             {planes.map((plane) => (
-              <g key={plane.id} transform={`translate(${plane.x} ${plane.y}) rotate(${plane.angle})`}>
-                <path d="M-2.2 0 L2.4 -1 L1.3 0 L2.4 1 Z" fill="#fffdf8" stroke="#6a4a32" strokeWidth="0.12" />
-              </g>
+              <path
+                key={plane.id}
+                d={`M ${plane.a.x} ${plane.a.y} Q ${(plane.a.x + plane.b.x) / 2} ${Math.min(plane.a.y, plane.b.y) - 12} ${plane.b.x} ${plane.b.y}`}
+                fill="none"
+                stroke="#c4453c"
+                strokeWidth="0.35"
+                strokeDasharray="1.2 1"
+              />
             ))}
+            {flying.length === 0 && (
+              <path d="M 38.6 36.4 Q 52 18 65.8 35.8" fill="none" stroke="#c4453c" strokeWidth="0.28" strokeDasharray="1.1 1" opacity="0.7" />
+            )}
           </svg>
+          {CITIES.map((city) => (
+            <button
+              key={city.id}
+              type="button"
+              className={`faraway-city ${city.side === "left" ? "left" : ""}`}
+              style={{ left: `${city.x}%`, top: `${city.y}%` }}
+              onClick={() => {
+                setTo(city.id);
+                setOpen(true);
+              }}
+            >
+              <i />
+              <span>{city.name}</span>
+            </button>
+          ))}
+          {planes.map((plane) => (
+            <span
+              key={plane.id}
+              className="faraway-plane"
+              style={{ left: `${plane.x}%`, top: `${plane.y}%`, transform: `translate(-50%,-50%) rotate(${plane.angle}deg)` }}
+            >
+              <PaperPlane />
+            </span>
+          ))}
+          {flying.length === 0 && (
+            <span className="faraway-plane idle">
+              <PaperPlane />
+            </span>
+          )}
         </div>
       </div>
 
       <aside className="faraway-board">
         <div>
           <small>已寄出</small>
-          <strong>{String(flights.length).padStart(3, "0")}</strong>
+          <strong className="flap">{String(flights.length).padStart(3, "0")}</strong>
         </div>
         <div>
           <small>正在飞</small>
-          <strong>{String(flying.length).padStart(2, "0")}</strong>
+          <strong className="flap">{String(flying.length).padStart(2, "0")}</strong>
         </div>
         <ul>
-          {flying.length === 0 && <li>现在没有在飞的纸飞机</li>}
+          {flying.length === 0 && <li>航线空着，写一封信就会起飞</li>}
           {flying.slice(0, 4).map((f) => (
             <li key={f.id}>
               {cityById(f.from).name} → {cityById(f.to).name} · {remain(f.startedAt + f.durationMs - now)}
@@ -218,17 +242,27 @@ const FarawayPage = () => {
       )}
 
       <style>{`
-        .faraway{background:#f1e6d4;color:#2c3d6b;font-family:Georgia,"Songti SC",serif;min-height:100vh}
+        .faraway{background:#F4ECD8;color:#2c3d6b;font-family:Georgia,"Songti SC",serif;min-height:100vh}
         .faraway-hud{display:flex;justify-content:space-between;gap:16px;padding:64px 28px 8px;align-items:flex-start}
         .faraway-hud h1{margin:0 0 6px;font-size:clamp(28px,4.6vw,46px);font-weight:500}
         .faraway-hud p{margin:0;color:#4d5d86}
         .faraway-hud button,.faraway-modal button[type=submit]{background:#24356a;color:#fff;border:0;border-radius:6px;padding:12px 22px;font-size:16px}
-        .faraway-desk{padding:8px 18px 140px}
-        .faraway-sheet{max-width:1100px;margin:0 auto;filter:drop-shadow(0 18px 24px rgba(70,50,20,.16))}
-        .faraway-sheet svg{width:100%;height:auto;display:block}
-        .faraway-board{position:fixed;left:16px;bottom:16px;width:min(340px,calc(100% - 32px));background:#24356a;color:#f4efe4;border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:1fr 1fr;gap:8px;z-index:12}
-        .faraway-board small{display:block;opacity:.8;font-size:12px}
-        .faraway-board strong{font-size:28px;letter-spacing:2px}
+        .faraway-desk{padding:8px 18px 150px}
+        .faraway-sheet{position:relative;max-width:1120px;margin:0 auto}
+        .faraway-sheet img{width:100%;height:auto;display:block}
+        .faraway-routes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+        .faraway-city{position:absolute;transform:translate(-6px,-50%);display:flex;align-items:center;gap:5px;background:transparent;border:0;padding:0;color:#2c3d6b;z-index:2}
+        .faraway-city.left{flex-direction:row-reverse;transform:translate(calc(-100% + 6px),-50%)}
+        .faraway-city i{width:9px;height:9px;border-radius:50%;background:#fffdf8;border:2px solid #24356a;box-shadow:0 0 0 2px rgba(255,255,255,.55);flex:none}
+        .faraway-city span{background:#fffdf8;border:1px solid #e4d3b4;border-radius:999px;padding:2px 8px;font:12px Georgia,"Songti SC",serif;box-shadow:0 2px 6px rgba(70,50,20,.12);white-space:nowrap}
+        .faraway-plane{position:absolute;width:56px;height:32px;filter:drop-shadow(0 8px 6px rgba(40,24,12,.28));pointer-events:none;z-index:3}
+        .faraway-plane svg{width:100%;height:100%;display:block}
+        .faraway-plane.idle{left:52%;top:24%;animation:glide 7s ease-in-out infinite}
+        .faraway-board{position:fixed;left:16px;bottom:16px;width:min(340px,calc(100% - 32px));background:#1c2b58;color:#f4efe4;border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:1fr 1fr;gap:8px;z-index:12;box-shadow:0 12px 24px rgba(20,24,48,.28)}
+        .faraway-board small{display:block;opacity:.8;font-size:12px;letter-spacing:.08em}
+        .faraway-board strong{font-size:30px;letter-spacing:3px;font-variant-numeric:tabular-nums}
+        .faraway-board .flap{display:inline-flex;gap:3px;margin-top:4px}
+        .faraway-board .flap{font-family:"Courier New",monospace;background:linear-gradient(#243868,#152448);padding:2px 8px;border-radius:4px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -8px 0 rgba(0,0,0,.18)}
         .faraway-board ul{grid-column:1/-1;margin:0;padding:8px 0 0;list-style:none;border-top:1px solid rgba(255,255,255,.16);font-size:13px}
         .faraway-board li{padding:3px 0}
         .faraway-modal{position:fixed;inset:0;background:rgba(40,28,18,.32);display:grid;place-items:center;padding:16px;z-index:30}
@@ -239,7 +273,8 @@ const FarawayPage = () => {
         .faraway-modal form>div{display:flex;justify-content:flex-end;gap:8px}
         .faraway-modal button{border:0;border-radius:8px;padding:10px 14px}
         @keyframes fold{to{transform:scale(.18) rotate(16deg);opacity:0}}
-        @media(max-width:700px){.faraway-hud{flex-direction:column;padding-top:58px}.faraway-desk{padding-bottom:200px}}
+        @keyframes glide{0%{transform:translate(-50%,-50%) rotate(-12deg)}50%{transform:translate(40%,-80%) rotate(8deg)}100%{transform:translate(-50%,-50%) rotate(-12deg)}}
+        @media(max-width:700px){.faraway-hud{flex-direction:column;padding-top:58px}.faraway-desk{padding-bottom:210px}.faraway-city span{font-size:10px;padding:1px 6px}}
       `}</style>
     </div>
   );

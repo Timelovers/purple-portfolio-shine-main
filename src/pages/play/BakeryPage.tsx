@@ -31,6 +31,25 @@ const RECIPES: Recipe[] = [
   { name: "苹果派", tier: "难", sell: 15, batch: 1, cost: 6, base: 18, kind: "bake" },
 ];
 
+const SWEETS: Record<string, string> = {
+  草莓奶油蛋糕: "🍰",
+  丹麦酥: "🥐",
+  草莓抹茶蛋糕: "🍵",
+  布朗尼: "🍫",
+  可颂: "🥐",
+  柠檬塔: "🍋",
+  酸种布里欧修: "🍞",
+  玫瑰可丽饼: "🥞",
+  肉桂卷: "🌀",
+  马卡龙: "🍬",
+  提拉米苏: "☕",
+  姜饼屋: "🏠",
+  司康: "🍪",
+  玛德琳: "🧁",
+  焦糖布丁: "🍮",
+  苹果派: "🥧",
+};
+
 const OVEN = [
   { lv: 1, sp: 1, n: 1 },
   { lv: 2, sp: 1.5, n: 1 },
@@ -79,12 +98,12 @@ const BakeryPage = () => {
         <h1>烘焙与收益</h1>
         <div className="cols">
           <aside>
-            <button type="button" className={tab === "ph" ? "on" : ""} onClick={() => setTab("ph")}>
+            <button type="button" className={`cookie ${tab === "ph" ? "on" : ""}`} onClick={() => setTab("ph")}>
               每小时
               <br />
               利润
             </button>
-            <button type="button" className={tab === "roi" ? "on" : ""} onClick={() => setTab("roi")}>
+            <button type="button" className={`heartbtn ${tab === "roi" ? "on" : ""}`} onClick={() => setTab("roi")}>
               最佳回报
             </button>
             <div className="panel">
@@ -120,6 +139,7 @@ const BakeryPage = () => {
                   <b>{i + 1}</b>
                   <div>
                     <strong>
+                      <i className="sweet" aria-hidden="true">{SWEETS[r.name] ?? "🍪"}</i>
                       {r.name} <em>~ {r.tier} ~</em>
                     </strong>
                     <small>
@@ -158,13 +178,22 @@ const BakeryPage = () => {
         </section>
       </div>
       <style>{`
-        .bakery{min-height:100vh;color:#86695d;font-family:Georgia,"Songti SC",serif;padding:58px 12px 20px;background:linear-gradient(90deg,rgba(248,205,216,.4) 50%,transparent 50%),linear-gradient(rgba(248,205,216,.4) 50%,transparent 50%),#fffaf6;background-size:44px 44px}
-        .frame{max-width:1120px;margin:0 auto;background:#e9dbd3;border:1px solid #bd9f93;border-radius:12px;padding:12px}
-        .awning{height:72px;background:repeating-linear-gradient(90deg,#bd9f93 0 40px,#fff 40px 80px,#f8cdd8 80px 120px);border-radius:8px 8px 0 0}
-        .bakery h1{text-align:center;margin:8px 0 14px;font-weight:400;font-size:42px;color:#b8998c}
+        .bakery{min-height:100vh;color:#86695d;font-family:Georgia,"Songti SC",serif;padding:58px 12px 20px;background:linear-gradient(90deg,rgba(248,205,216,.45) 50%,transparent 50%),linear-gradient(rgba(248,205,216,.45) 50%,transparent 50%),#fffaf6;background-size:36px 36px}
+        .frame{max-width:1120px;margin:0 auto;background:#f7efe8;border:1px solid #bd9f93;border-radius:16px;padding:12px;box-shadow:0 16px 28px rgba(120,70,60,.12)}
+        .awning{height:78px;background:repeating-linear-gradient(90deg,#bd9f93 0 36px,#fff 36px 72px,#f8cdd8 72px 108px);border-radius:12px 12px 0 0;position:relative}
+        .awning:after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:18px;background:radial-gradient(circle at 18px 0,#f7efe8 10px,transparent 11px) 0 0/36px 18px}
+        .bakery h1{text-align:center;margin:22px auto 14px;font-weight:400;font-size:42px;color:#b8998c;width:min(460px,90%);padding:16px 22px;border:3px dotted #e4cfc4;border-radius:28px;background:#fffaf4;box-shadow:inset 0 0 0 6px #fff6f8,0 6px 0 #f0ddd4}
         .cols{display:grid;grid-template-columns:200px 1fr 200px;gap:12px}
         .cols aside,.cols main{background:#fffaf4;border:2px solid #eadfd8;border-radius:6px;padding:10px}
-        .cols aside button{display:block;width:100%;margin-bottom:8px;border:2px dashed #c9aea2;background:#fff;border-radius:40px;padding:12px;color:#86695d}
+        .cols aside button{display:block;width:100%;margin-bottom:10px;border:0;background:#f3d7b0;color:#86695d;padding:16px 12px}
+        .cols aside button.cookie{border-radius:50%;aspect-ratio:1;background:
+          radial-gradient(circle at 32% 30%,#6b3a24 0 5px,transparent 6px),
+          radial-gradient(circle at 68% 38%,#6b3a24 0 4px,transparent 5px),
+          radial-gradient(circle at 48% 68%,#6b3a24 0 5px,transparent 6px),
+          radial-gradient(circle at 28% 62%,#6b3a24 0 3px,transparent 4px),
+          #f3d7b0;
+          box-shadow:inset 0 0 0 7px #e8c49a,0 5px 0 #d7b48a}
+        .cols aside button.heartbtn{display:block;width:132px;height:118px;margin:8px auto 14px;padding:28px 18px 18px;background:#f4a8bc;color:#7a3d4c;clip-path:path("M66 108 C20 78 4 52 18 30 C30 12 52 16 66 36 C80 16 102 12 114 30 C128 52 112 78 66 108 Z");box-shadow:none;font-size:14px}
         .cols aside button.on{outline:2px solid #e996b0}
         .ph{background:#bd9f93;color:#fffaf4;padding:4px 8px;margin:-10px -10px 10px}
         .cols label{display:block;margin:8px 0}
@@ -173,9 +202,11 @@ const BakeryPage = () => {
         .cols li{display:grid;grid-template-columns:28px 1fr auto;gap:8px;border:2px dashed #c9aea2;border-radius:5px;padding:8px;margin-bottom:8px;background:#fff}
         .cols li em{font-style:normal;color:#e48ba8;font-size:13px}
         .cols li span{color:#e996b0;font-size:24px}
-        .heart,.pick{border:2px dashed #c9aea2;border-radius:8px;padding:10px;margin-bottom:8px;text-align:center}
+        .sweet{display:inline-grid;place-items:center;width:26px;height:26px;margin-right:6px;border-radius:50%;background:#fff6f8;box-shadow:inset 0 0 0 1px #f0d0da;font-style:normal;font-size:15px;vertical-align:-6px}
+        .heart,.pick{border:2px dashed #c9aea2;border-radius:18px;padding:12px;margin-bottom:8px;text-align:center;background:#fff6f8}
+        .heart{border-radius:50% 50% 46% 46%;min-height:110px;display:flex;flex-direction:column;justify-content:center}
         .heart em,.top em{color:#e996b0;font-style:normal}
-        .top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px;border:2px dashed #c9aea2;background:#fde9ef;padding:10px}
+        .top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px;border:2px dashed #c9aea2;background:#fde9ef;padding:10px;border-radius:12px}
         .top h2{margin:0;font-weight:400;color:#b8998c}
         @media(max-width:860px){.cols{grid-template-columns:1fr}.cols ol{max-height:none}}
       `}</style>

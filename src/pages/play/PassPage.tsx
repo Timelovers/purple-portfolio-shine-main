@@ -22,7 +22,6 @@ function rngFactory(seed0: number) {
 }
 
 const PassPage = () => {
-  const artRef = useRef<HTMLCanvasElement>(null);
   const passRef = useRef<HTMLCanvasElement>(null);
   const [name, setName] = useState("");
   const [age, setAge] = useState("25");
@@ -33,41 +32,6 @@ const PassPage = () => {
 
   useEffect(() => {
     document.title = "新年登机牌";
-    const canvas = artRef.current;
-    if (!canvas) return;
-    const draw = () => {
-      const w = (canvas.width = canvas.clientWidth * 2);
-      const h = (canvas.height = canvas.clientHeight * 2);
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return;
-      const g = ctx.createLinearGradient(0, 0, 0, h);
-      g.addColorStop(0, "#73c5ee");
-      g.addColorStop(0.6, "#c6e8ed");
-      g.addColorStop(1, "#ffdfa8");
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = "#ffde90";
-      ctx.beginPath();
-      ctx.arc(w * 0.57, h * 0.42, w * 0.09, 0, Math.PI * 2);
-      ctx.fill();
-      const hills = ["#87b6c4", "#507f99", "#25516c", "#102e44"];
-      hills.forEach((color, l) => {
-        ctx.fillStyle = color;
-        ctx.beginPath();
-        ctx.moveTo(0, h);
-        for (let i = 0; i <= 80; i += 1) {
-          const x = (i / 80) * w;
-          const y = h * (0.72 + l * 0.05) + Math.sin(i / 6 + l) * 28;
-          ctx.lineTo(x, y);
-        }
-        ctx.lineTo(w, h);
-        ctx.fill();
-      });
-    };
-    draw();
-    const ro = new ResizeObserver(draw);
-    ro.observe(canvas);
-    return () => ro.disconnect();
   }, []);
 
   const submit = (e: FormEvent) => {
@@ -103,6 +67,7 @@ const PassPage = () => {
     const canvas = passRef.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
+    const paintBody = (scene?: HTMLImageElement) => {
     ctx.fillStyle = "#fffaf0";
     ctx.fillRect(0, 0, 1200, 1595);
     ctx.fillStyle = "#e84020";
@@ -111,25 +76,38 @@ const PassPage = () => {
     ctx.font = "bold 52px sans-serif";
     ctx.fillText("登机牌", 60, 98);
     ctx.fillText("AR 027", 920, 96);
-    const sky = ctx.createLinearGradient(0, 154, 0, 660);
-    sky.addColorStop(0, "#83cede");
-    sky.addColorStop(1, "#ffedbd");
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 154, 1200, 510);
+    if (scene) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 154, 1200, 500);
+      ctx.clip();
+      ctx.drawImage(scene, 360, 70, 900, 460, 0, 154, 1200, 500);
+      ctx.restore();
+      const fade = ctx.createLinearGradient(0, 154, 0, 390);
+      fade.addColorStop(0, "rgba(255,248,236,.88)");
+      fade.addColorStop(1, "rgba(255,248,236,0)");
+      ctx.fillStyle = fade;
+      ctx.fillRect(0, 154, 1200, 250);
+    } else {
+      const sky = ctx.createLinearGradient(0, 154, 0, 660);
+      sky.addColorStop(0, "#83cede");
+      sky.addColorStop(1, "#ffedbd");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 154, 1200, 510);
+    }
+    ctx.fillStyle = "rgba(255,250,240,.82)";
+    ctx.fillRect(36, 188, 420, 176);
     ctx.fillStyle = "#102f45";
     ctx.font = "bold 34px Courier New";
     ctx.fillText("目的地  /  2027", 59, 230);
     ctx.font = "900 92px sans-serif";
     ctx.fillText(dest, 51, 340);
-    ctx.fillStyle = "#277486";
+    ctx.fillStyle = "#fffaf0";
+    ctx.fillRect(0, 654, 1200, 20);
+    ctx.fillStyle = "#d7c4a0";
     ctx.beginPath();
-    ctx.moveTo(0, 560);
-    ctx.lineTo(280, 430);
-    ctx.lineTo(520, 540);
-    ctx.lineTo(820, 400);
-    ctx.lineTo(1200, 560);
-    ctx.lineTo(1200, 664);
-    ctx.lineTo(0, 664);
+    ctx.arc(0, 664, 28, 0, Math.PI * 2);
+    ctx.arc(1200, 664, 28, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = "#102f45";
     const field = (label: string, value: string, x: number, y: number) => {
@@ -155,6 +133,11 @@ const PassPage = () => {
     }
     ctx.font = "28px Courier New";
     ctx.fillText("2027年1月1日  /  仅供娱乐", 65, 1510);
+    };
+    const scene = new Image();
+    scene.onload = () => paintBody(scene);
+    scene.onerror = () => paintBody();
+    scene.src = "/play-assets/flight2027-sky.jpg";
   };
 
   const download = () => {
@@ -168,7 +151,7 @@ const PassPage = () => {
 
   return (
     <div className="play-page pass">
-      <canvas ref={artRef} className="pass-art" />
+      <img className="pass-art" src="/play-assets/flight2027-sky.jpg" alt="" />
       <div className="play-top">
         <PlayBack />
       </div>
@@ -177,7 +160,7 @@ const PassPage = () => {
           <b>✈</b> 航班 2027
         </div>
         <small>
-          <i /> 正在办理登机
+          <i /> {phase === "pass" ? "登机牌已开出" : "正在办理登机"}
         </small>
       </header>
       <section>
@@ -257,20 +240,22 @@ const PassPage = () => {
       </section>
       <footer>仅供娱乐 · 你的资料只留在这台设备上</footer>
       <style>{`
-        .pass{min-height:100vh;color:#102f45;font-family:Arial,"PingFang SC",sans-serif;position:relative;overflow:hidden}
-        .pass-art{position:absolute;inset:0;width:100%;height:100%}
+        .pass{min-height:100vh;color:#102f45;font-family:Georgia,"Songti SC",serif;position:relative;overflow:hidden}
+        .pass-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
         .pass header,.pass section,.pass footer{position:relative;width:min(1120px,90%);margin:auto}
-        .pass header{height:84px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #163a5238;padding-left:120px}
-        .brand{font-size:22px;font-weight:800;font-style:italic;display:flex;gap:8px;align-items:center}
+        .pass header{height:84px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(16,47,69,.18);padding-left:120px}
+        .brand{font-size:22px;font-weight:700;font-style:italic;display:flex;gap:8px;align-items:center}
         .brand b{background:#102f45;color:#fff;border-radius:20px;padding:2px 8px;transform:rotate(-12deg)}
         .pass header i{display:inline-block;width:9px;height:9px;background:#128162;border-radius:50%;margin-right:6px}
         .pass section{display:grid;grid-template-columns:1fr 430px;gap:5%;align-items:center;min-height:calc(100vh - 160px);padding:24px 0}
-        .hero h1{font-size:clamp(40px,6vw,88px);line-height:.96;letter-spacing:-.06em;margin:16px 0}
+        .hero h1{font-size:clamp(40px,6vw,84px);line-height:.96;letter-spacing:-.04em;margin:16px 0;font-weight:500}
         .hero p{max-width:390px;font-size:18px}
-        form,#pass,article canvas{background:#fffaf0;border-radius:19px;overflow:hidden;width:100%}
-        article canvas{height:auto;display:block}
-        .bar{background:#e84020;color:#fff;padding:16px 22px;display:flex;justify-content:space-between;font-weight:800}
-        .pad{padding:20px 22px}
+        form,article canvas{background:#fff8ee;width:100%;box-shadow:0 18px 36px rgba(16,47,69,.22)}
+        form{border-radius:8px;overflow:hidden;position:relative}
+        form:before,form:after{content:"";position:absolute;top:58%;width:22px;height:22px;border-radius:50%;background:transparent;box-shadow:0 0 0 40px transparent}
+        article canvas{height:auto;display:block;border-radius:8px}
+        .bar{background:#e84020;color:#fff;padding:16px 22px;display:flex;justify-content:space-between;font-weight:800;font-family:Arial,sans-serif}
+        .pad{padding:20px 22px;background:linear-gradient(#fffaf2,#fff6ea)}
         .fields{display:grid;grid-template-columns:1fr 82px;gap:12px}
         .pass input{display:block;width:100%;margin-top:8px;padding:12px;border:1px solid #bec5c4;border-radius:8px;background:#fffef9}
         fieldset{border:0;padding:0;margin:18px 0}
@@ -279,12 +264,15 @@ const PassPage = () => {
         .goals button{background:transparent;color:#102f45;border:1px solid #c5cbca;border-radius:9px;padding:12px}
         .goals button[aria-pressed=true]{color:#ae3017;background:#ffe6d8;border-color:#ea4825}
         .go{width:100%;height:52px;border:0;border-radius:9px;background:#102f45;color:#fff;font-weight:700}
-        .stub{border-top:2px dashed #c3c4b9;padding:16px 22px;text-align:center}
+        .stub{border-top:2px dashed #c3c4b9;padding:16px 22px;text-align:center;background:#fff8ee;position:relative}
+        .stub:before,.stub:after{content:"";position:absolute;top:-11px;width:22px;height:22px;border-radius:50%;background:#d7c4a0}
+        .stub:before{left:-11px}
+        .stub:after{right:-11px}
         .stub div{height:28px;background:repeating-linear-gradient(90deg,#112f3e 0 2px,transparent 2px 6px,#112f3e 6px 8px,transparent 8px 14px)}
         .board{background:#102f45;color:#fff;border-radius:14px;padding:36px 16px;text-align:center;font-size:32px;letter-spacing:4px}
         .actions{display:flex;gap:8px;margin-top:12px}
         .actions button{flex:1;border:0;border-radius:8px;padding:12px;background:#102f45;color:#fff}
-        .pass footer{height:56px;color:#fff;display:flex;align-items:center}
+        .pass footer{height:56px;color:#fff;display:flex;align-items:center;text-shadow:0 1px 8px rgba(8,20,32,.45)}
         @media(max-width:800px){.pass header{padding-left:0;padding-top:48px;height:auto}.pass section{grid-template-columns:1fr}.hero h1{font-size:42px}}
       `}</style>
     </div>

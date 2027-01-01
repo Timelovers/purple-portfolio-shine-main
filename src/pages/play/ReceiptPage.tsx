@@ -18,7 +18,15 @@ const STEPS = [
 ] as const;
 
 const LINES = STEPS.filter((s) => "label" in s);
-const STICKERS = ["★", "♥", "☀", "✿", "♪", "☁", "✦"];
+const STICKERS = [
+  { mark: "★", color: "#f0b429" },
+  { mark: "♥", color: "#e36b7a" },
+  { mark: "☀", color: "#f08a3a" },
+  { mark: "✿", color: "#d46bb0" },
+  { mark: "♪", color: "#3d7ea6" },
+  { mark: "☁", color: "#6aa7d8" },
+  { mark: "✦", color: "#7a5ad6" },
+];
 const STORE = "play-receipt-2026";
 
 type Sticker = { id: string; mark: string; x: number; y: number };
@@ -30,7 +38,7 @@ const ReceiptPage = () => {
   const [draft, setDraft] = useState("");
   const [answers, setAnswers] = useState<Record<string, string>>(saved.answers);
   const [stickers, setStickers] = useState<Sticker[]>(saved.stickers);
-  const [picked, setPicked] = useState(STICKERS[0]);
+  const [picked, setPicked] = useState(STICKERS[0].mark);
 
   useEffect(() => {
     document.title = "年度小票";
@@ -80,7 +88,7 @@ const ReceiptPage = () => {
         <hr />
         <p>希望你这一年过得很好 ♡</p>
         {stickers.map((s) => (
-          <i key={s.id} style={{ left: `${s.x}%`, top: `${s.y}%` }}>
+          <i key={s.id} style={{ left: `${s.x}%`, top: `${s.y}%`, color: STICKERS.find((item) => item.mark === s.mark)?.color }}>
             {s.mark}
           </i>
         ))}
@@ -118,6 +126,11 @@ const ReceiptPage = () => {
       </div>
       {view === "home" && (
         <section className="home">
+          <div className="sky" aria-hidden="true">
+            {Array.from({ length: 16 }).map((_, i) => (
+              <i key={i} style={{ left: `${(i * 17) % 92}%`, top: `${(i * 13) % 28}%` }} />
+            ))}
+          </div>
           <h1>
             <span>2026</span>
             <span>年度回顾</span>
@@ -136,7 +149,17 @@ const ReceiptPage = () => {
           >
             开始 →
           </button>
-          <div className="folder">年度小票</div>
+          <div className="folder-wrap">
+            <div className="receipts">
+              <i>2026</i>
+              <i>2026</i>
+              <i>2026</i>
+            </div>
+            <div className="folder">
+              <span className="clip" />
+              YEARLY RECEIPT
+            </div>
+          </div>
         </section>
       )}
       {view === "chat" && (
@@ -182,8 +205,8 @@ const ReceiptPage = () => {
             <p>点小票贴上贴纸</p>
             <div className="tray">
               {STICKERS.map((s) => (
-                <button key={s} type="button" className={picked === s ? "on" : ""} onClick={() => setPicked(s)}>
-                  {s}
+                <button key={s.mark} type="button" className={picked === s.mark ? "on" : ""} style={{ color: s.color }} onClick={() => setPicked(s.mark)}>
+                  {s.mark}
                 </button>
               ))}
             </div>
@@ -212,12 +235,30 @@ const ReceiptPage = () => {
         </section>
       )}
       <style>{`
-        .receipt{min-height:100vh;background:radial-gradient(circle at 20% 10%,#fff 0 16%,transparent 17%),linear-gradient(#d7ecff,#9ec9f5);color:#16375f;font-family:ui-monospace,Menlo,monospace}
-        .home{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:72px 16px 180px}
-        .home h1{margin:0;font-size:clamp(48px,10vw,92px);line-height:.9;color:#2f7de1}
+        .receipt{min-height:100vh;background:
+          radial-gradient(circle at 12% 18%,#fff 0 10px,transparent 11px),
+          radial-gradient(circle at 16% 22%,#fff 0 14px,transparent 15px),
+          radial-gradient(circle at 78% 12%,#fff 0 12px,transparent 13px),
+          radial-gradient(circle at 84% 16%,#fff 0 16px,transparent 17px),
+          linear-gradient(#d7ecff,#9ec9f5);
+          color:#16375f;font-family:ui-monospace,Menlo,monospace}
+        .receipt:before{content:"";position:fixed;inset:14px;border:8px solid transparent;border-image:repeating-linear-gradient(90deg,#fff 0 10px,transparent 10px 16px) 8;pointer-events:none;opacity:.8;z-index:0}
+        .home{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:72px 16px 40px;position:relative}
+        .home:before{content:none}
+        .home .sky{position:absolute;inset:0;pointer-events:none}
+        .home .sky i{position:absolute;width:18px;height:18px;background:#fff;box-shadow:18px 0 #fff,0 18px #fff,18px 18px #fff,36px 8px #fff;opacity:.9}
+        .home h1{margin:0;font-size:clamp(48px,10vw,92px);line-height:.9;color:#2f7de1;position:relative;font-family:ui-monospace,Menlo,monospace}
         .home h1 span{display:block}
-        .home button,.chat button,.out button{border:0;border-radius:10px;padding:10px 16px;background:#1d4f91;color:#fff}
-        .folder{margin-top:36px;width:min(280px,80vw);height:120px;background:#7eb6ea;border-radius:12px 12px 4px 4px;display:grid;place-items:center;color:#fff;letter-spacing:.2em}
+        .home p,.home button,.folder-wrap{position:relative}
+        .home button,.chat button,.out button{border-radius:10px;padding:10px 16px;background:#eaf5ff;color:#1d4f91;border:1px solid #9ec9f5}
+        .folder-wrap{margin-top:28px;width:min(420px,88vw);position:relative;height:210px}
+        .receipts{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);display:flex;gap:8px}
+        .receipts i{width:92px;height:120px;background:#fff;box-shadow:0 8px 16px rgba(20,50,90,.12);font-style:normal;color:#2f7de1;padding-top:16px;clip-path:polygon(0 0,100% 0,100% 92%,92% 100%,84% 92%,76% 100%,68% 92%,60% 100%,52% 92%,44% 100%,36% 92%,28% 100%,20% 92%,12% 100%,4% 92%,0 100%)}
+        .receipts i:nth-child(1){transform:rotate(-8deg)}
+        .receipts i:nth-child(2){transform:translateY(-10px);background:#fff7fb;color:#d46b86}
+        .receipts i:nth-child(3){transform:rotate(8deg)}
+        .folder{position:absolute;left:0;right:0;bottom:0;height:120px;background:#7eb6ea;border-radius:16px 16px 8px 8px;color:#eaf5ff;letter-spacing:.18em;display:grid;place-items:center;box-shadow:0 12px 20px rgba(20,50,90,.16)}
+        .folder .clip{position:absolute;left:28px;top:-18px;width:18px;height:42px;border:3px solid #d9e2ea;border-radius:10px;background:transparent}
         .chat{display:grid;grid-template-columns:minmax(260px,360px) minmax(220px,300px);gap:24px;justify-content:center;padding:68px 16px 24px}
         .phone{background:#f4f7fb;border-radius:24px;overflow:hidden;min-height:520px;display:flex;flex-direction:column}
         .phone header{display:flex;gap:8px;align-items:center;padding:12px;background:#fff}
@@ -225,10 +266,11 @@ const ReceiptPage = () => {
         .phone form{display:flex;gap:8px;padding:12px}
         .phone input{flex:1;border:1px solid #c5d7ea;border-radius:999px;padding:10px 12px}
         .picks{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-        .paper{position:relative;background:#fff;padding:18px 14px 24px;box-shadow:0 12px 24px rgba(20,50,90,.14);font-size:13px}
+        .paper{position:relative;background:linear-gradient(#fffef9,#fff);padding:18px 14px 28px;box-shadow:0 12px 24px rgba(20,50,90,.14);font-size:13px;font-family:ui-monospace,Menlo,monospace;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),96% 100%,92% calc(100% - 10px),88% 100%,84% calc(100% - 10px),80% 100%,76% calc(100% - 10px),72% 100%,68% calc(100% - 10px),64% 100%,60% calc(100% - 10px),56% 100%,52% calc(100% - 10px),48% 100%,44% calc(100% - 10px),40% 100%,36% calc(100% - 10px),32% 100%,28% calc(100% - 10px),24% 100%,20% calc(100% - 10px),16% 100%,12% calc(100% - 10px),8% 100%,4% calc(100% - 10px),0 100%)}
         .paper h2{text-align:center;margin:8px 0}
         .paper .row{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed #9ec0e6;padding:8px 0}
-        .paper i{position:absolute;transform:translate(-50%,-50%);font-style:normal;font-size:26px}
+        .paper i{position:absolute;transform:translate(-50%,-50%) rotate(-8deg);font-style:normal;font-size:28px;text-shadow:0 1px 0 #fff}
+        .tray button{font-size:20px;min-width:36px}
         .printing{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
         .printer{background:#d9e2ea;padding:10px 24px;border-radius:8px}
         .out{display:grid;grid-template-columns:220px minmax(240px,320px);gap:20px;justify-content:center;padding:68px 16px 24px}
