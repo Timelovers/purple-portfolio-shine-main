@@ -13,6 +13,17 @@ import NotFound from "./pages/NotFound";
 
 const CyberpunkBookmarksPage = lazy(() => import("./pages/CyberpunkBookmarksPage"));
 const SkillPlazaPage = lazy(() => import("./pages/SkillPlazaPage"));
+const PlayHubPage = lazy(() => import("./pages/play/PlayHubPage"));
+const FarawayPage = lazy(() => import("./pages/play/FarawayPage"));
+const DoodlePage = lazy(() => import("./pages/play/DoodlePage"));
+const AccordPage = lazy(() => import("./pages/play/AccordPage"));
+const ReceiptPage = lazy(() => import("./pages/play/ReceiptPage"));
+const PassPage = lazy(() => import("./pages/play/PassPage"));
+const KiriPage = lazy(() => import("./pages/play/KiriPage"));
+const FireworksPage = lazy(() => import("./pages/play/FireworksPage"));
+const BakeryPage = lazy(() => import("./pages/play/BakeryPage"));
+
+const playFallback = <div className="min-h-screen bg-[#f6efe4]" aria-hidden="true" />;
 
 const queryClient = new QueryClient();
 
@@ -48,6 +59,15 @@ const App = () => (
                 </Suspense>
               }
             />
+            <Route path="/play" element={<Suspense fallback={playFallback}><PlayHubPage /></Suspense>} />
+            <Route path="/play/faraway" element={<Suspense fallback={playFallback}><FarawayPage /></Suspense>} />
+            <Route path="/play/doodle" element={<Suspense fallback={playFallback}><DoodlePage /></Suspense>} />
+            <Route path="/play/accord" element={<Suspense fallback={playFallback}><AccordPage /></Suspense>} />
+            <Route path="/play/receipt" element={<Suspense fallback={playFallback}><ReceiptPage /></Suspense>} />
+            <Route path="/play/pass" element={<Suspense fallback={playFallback}><PassPage /></Suspense>} />
+            <Route path="/play/kiri" element={<Suspense fallback={playFallback}><KiriPage /></Suspense>} />
+            <Route path="/play/fireworks" element={<Suspense fallback={playFallback}><FireworksPage /></Suspense>} />
+            <Route path="/play/bakery" element={<Suspense fallback={playFallback}><BakeryPage /></Suspense>} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

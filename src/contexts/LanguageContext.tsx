@@ -113,6 +113,7 @@ const translations = {
     'contact.freelance': 'Freelance Projects',
     'contact.collaboration': 'Open Source Collaboration',
     'contact.footer': 'Designed & Built by Sara Alice',
+    'contact.play': 'New Year toys',
   },
   zh: {
     // Navbar
@@ -218,6 +219,7 @@ const translations = {
     'contact.freelance': '自由项目',
     'contact.collaboration': '开源协作',
     'contact.footer': '由 Sara Alice 设计与开发',
+    'contact.play': '新年小站',
   },
 };
 
